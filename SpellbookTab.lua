@@ -18,9 +18,37 @@ local tabBtn = nil
 local panel = nil
 local attachedTo = nil
 local itemButtons = {}
+local dragGhost = nil
+
+local function ShowDragGhost(preset)
+    if not dragGhost then
+        dragGhost = CreateFrame("Frame", nil, UIParent)
+        dragGhost:SetSize(36, 36)
+        dragGhost:SetFrameStrata("TOOLTIP")
+        local tex = dragGhost:CreateTexture(nil, "ARTWORK")
+        tex:SetAllPoints(dragGhost)
+        tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        dragGhost.tex = tex
+    end
+    dragGhost.tex:SetTexture(FindPresetIcon(preset))
+    dragGhost:SetScript("OnUpdate", function(self)
+        local cx, cy = GetCursorPosition()
+        local scale = UIParent:GetEffectiveScale() or 1
+        self:ClearAllPoints()
+        self:SetPoint("CENTER", UIParent, "BOTTOMLEFT", cx / scale, cy / scale)
+    end)
+    dragGhost:Show()
+end
+
+local function HideDragGhost()
+    if dragGhost then
+        dragGhost:SetScript("OnUpdate", nil)
+        dragGhost:Hide()
+    end
+end
 
 local function FindSpellbookFrame()
-    return _G.PlayerSpellsFrame or _G.SpellBookFrame
+    return (_G.PlayerSpellsFrame and _G.PlayerSpellsFrame.SpellBookFrame) or _G.PlayerSpellsFrame or _G.SpellBookFrame
 end
 
 local function FindPresetIcon(preset)
@@ -133,7 +161,13 @@ local function RefreshPanel()
             hl:SetAllPoints(btn)
             hl:SetColorTexture(1, 1, 1, 0.08)
 
+            btn:SetScript("OnDragStart", function(self)
+                if self.preset then
+                    ShowDragGhost(self.preset)
+                end
+            end)
             btn:SetScript("OnDragStop", function(self)
+                HideDragGhost()
                 if self.preset then
                     EnsureGroupAtCursor(self.preset)
                 end

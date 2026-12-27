@@ -20,7 +20,7 @@ local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 local issecretvalue = issecretvalue
 
 ns.ADDON_NAME = ADDON_NAME
-ns.VERSION = "0.2.0"
+ns.VERSION = "0.2.1"
 ns.PRINT_PREFIX = "|cffb589ff[RG's Simple Spell Groups]|r "
 
 ns.DEFAULTS = {
