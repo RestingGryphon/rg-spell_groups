@@ -2,7 +2,7 @@
 ## Title: RG's Simple Spell Groups
 ## Notes: Collapsible expanding buttons for mutually-exclusive spells like Hunter Aspects, Tracking, Auras, Armors, and custom groups.
 ## Author: Resting Gryphon
-## Version: 0.1.0
+## Version: 0.2.0
 ## IconTexture: Interface\Icons\Spell_Nature_RavenForm
 ## X-License: MIT
 ## SavedVariables: RGSpellGroupsDB
@@ -10,4 +10,5 @@
 Presets.lua
 Core.lua
 Flyout.lua
+SpellbookTab.lua
 Options.lua

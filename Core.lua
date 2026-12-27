@@ -20,7 +20,7 @@ local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 local issecretvalue = issecretvalue
 
 ns.ADDON_NAME = ADDON_NAME
-ns.VERSION = "0.1.0"
+ns.VERSION = "0.2.0"
 ns.PRINT_PREFIX = "|cffb589ff[RG's Simple Spell Groups]|r "
 
 ns.DEFAULTS = {
@@ -266,6 +266,9 @@ evFrame:SetScript("OnEvent", function(_, event, arg1)
         if not ns.db then ns.InitDB() end
         if ns.Flyout and ns.Flyout.RebuildAll then
             ns.Flyout.RebuildAll()
+        end
+        if ns.SpellbookTab and ns.SpellbookTab.Init then
+            ns.SpellbookTab.Init()
         end
         if ns.Options and ns.Options.Init then
             ns.Options.Init()
