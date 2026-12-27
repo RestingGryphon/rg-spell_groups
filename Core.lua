@@ -20,7 +20,7 @@ local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 local issecretvalue = issecretvalue
 
 ns.ADDON_NAME = ADDON_NAME
-ns.VERSION = "0.2.1"
+ns.VERSION = "0.2.2"
 ns.PRINT_PREFIX = "|cffb589ff[RG's Simple Spell Groups]|r "
 
 ns.DEFAULTS = {
@@ -42,6 +42,50 @@ end
 function ns.SafeNumber(v)
     if v == nil or ns.IsSecret(v) or type(v) ~= "number" then return nil end
     return v
+end
+
+local ACTION_BAR_PREFIXES = {
+    "ActionButton",
+    "MultiBarBottomLeftButton",
+    "MultiBarBottomRightButton",
+    "MultiBarRightButton",
+    "MultiBarLeftButton",
+}
+
+-- Picks the flyout direction that opens toward the center of the screen.
+function ns.PickCenterDirection(screenX, screenY)
+    local sw = UIParent and UIParent:GetWidth() or 1920
+    local sh = UIParent and UIParent:GetHeight() or 1080
+    local dx = (sw * 0.5) - screenX
+    local dy = (sh * 0.5) - screenY
+    if math.abs(dx) > math.abs(dy) * 1.15 then
+        return (dx > 0) and "RIGHT" or "LEFT"
+    end
+    return (dy >= 0) and "UP" or "DOWN"
+end
+
+-- If dropped within snapDist px of a visible action bar slot, returns that slot frame.
+function ns.FindNearestActionBarSlot(screenX, screenY, snapDist)
+    snapDist = snapDist or 38
+    local bestBtn, bestDistSq = nil, snapDist * snapDist
+    for _, prefix in ipairs(ACTION_BAR_PREFIXES) do
+        for i = 1, 12 do
+            local btn = _G[prefix .. i]
+            if btn and btn.IsShown and btn:IsShown() and btn.GetCenter then
+                local ok, bx, by = pcall(btn.GetCenter, btn)
+                if ok and type(bx) == "number" and type(by) == "number" then
+                    local dx = bx - screenX
+                    local dy = by - screenY
+                    local dSq = dx * dx + dy * dy
+                    if dSq <= bestDistSq then
+                        bestDistSq = dSq
+                        bestBtn = btn
+                    end
+                end
+            end
+        end
+    end
+    return bestBtn
 end
 
 function ns.Print(msg)

@@ -122,12 +122,26 @@ function Flyout.RebuildAll()
                 end)
                 gf:SetScript("OnDragStop", function(self)
                     self:StopMovingOrSizing()
-                    local p, _, rp, x, y = self:GetPoint(1)
-                    if p and rp and self.groupCfg then
-                        self.groupCfg.point = p
-                        self.groupCfg.relPoint = rp
-                        self.groupCfg.x = x
-                        self.groupCfg.y = y
+                    local cfg = self.groupCfg
+                    if not cfg then return end
+                    local cx, cy = self:GetCenter()
+                    if cx and cy then
+                        local snapBtn = ns.FindNearestActionBarSlot and ns.FindNearestActionBarSlot(cx, cy, 38) or nil
+                        local sw = UIParent:GetWidth() or 1920
+                        local sh = UIParent:GetHeight() or 1080
+                        if snapBtn then
+                            local bx, by = snapBtn:GetCenter()
+                            if bx and by then cx, cy = bx, by end
+                            cfg.anchorSlot = snapBtn.GetName and snapBtn:GetName() or nil
+                        else
+                            cfg.anchorSlot = nil
+                        end
+                        cfg.point = "CENTER"
+                        cfg.relPoint = "CENTER"
+                        cfg.x = cx - (sw * 0.5)
+                        cfg.y = cy - (sh * 0.5)
+                        cfg.dir = ns.PickCenterDirection and ns.PickCenterDirection(cx, cy) or cfg.dir or "UP"
+                        Flyout.RebuildAll()
                     end
                 end)
                 gf:SetScript("OnClick", function(self)

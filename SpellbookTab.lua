@@ -76,8 +76,17 @@ local function EnsureGroupAtCursor(preset)
     cy = cy / scale
     local sw = UIParent:GetWidth() or 1920
     local sh = UIParent:GetHeight() or 1080
-    local offX = cx - (sw * 0.5)
-    local offY = cy - (sh * 0.5)
+    local snapBtn = ns.FindNearestActionBarSlot and ns.FindNearestActionBarSlot(cx, cy, 40) or nil
+    local targetX, targetY = cx, cy
+    local anchorName = nil
+    if snapBtn then
+        local bx, by = snapBtn:GetCenter()
+        if bx and by then targetX, targetY = bx, by end
+        anchorName = snapBtn.GetName and snapBtn:GetName() or nil
+    end
+    local offX = targetX - (sw * 0.5)
+    local offY = targetY - (sh * 0.5)
+    local autoDir = ns.PickCenterDirection and ns.PickCenterDirection(targetX, targetY) or (preset.dir or "UP")
 
     -- Update existing group with same id or create a new one.
     local found = nil
@@ -93,6 +102,8 @@ local function EnsureGroupAtCursor(preset)
         found.relPoint = "CENTER"
         found.x = offX
         found.y = offY
+        found.dir = autoDir
+        found.anchorSlot = anchorName
         found.enabled = true
     else
         local spCopy = {}
@@ -100,11 +111,12 @@ local function EnsureGroupAtCursor(preset)
         ns.charDB.groups[#ns.charDB.groups + 1] = {
             id = preset.id,
             name = preset.name,
-            dir = preset.dir or "UP",
+            dir = autoDir,
             point = "CENTER",
             relPoint = "CENTER",
             x = offX,
             y = offY,
+            anchorSlot = anchorName,
             spells = spCopy,
         }
     end
