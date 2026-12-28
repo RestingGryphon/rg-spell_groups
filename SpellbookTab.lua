@@ -20,6 +20,19 @@ local attachedTo = nil
 local itemButtons = {}
 local dragGhost = nil
 
+local function FindPresetIcon(preset)
+    if not preset or not preset.spells then
+        return "Interface\\Icons\\Spell_Nature_RavenForm"
+    end
+    for i = 1, #preset.spells do
+        local sp = preset.spells[i]
+        if ns.IsSpellKnownSafe(sp) then
+            return ns.GetSpellTextureSafe(sp)
+        end
+    end
+    return ns.GetSpellTextureSafe(preset.spells[1])
+end
+
 local function ShowDragGhost(preset)
     if not dragGhost then
         dragGhost = CreateFrame("Frame", nil, UIParent)
@@ -49,19 +62,6 @@ end
 
 local function FindSpellbookFrame()
     return (_G.PlayerSpellsFrame and _G.PlayerSpellsFrame.SpellBookFrame) or _G.PlayerSpellsFrame or _G.SpellBookFrame
-end
-
-local function FindPresetIcon(preset)
-    if not preset or not preset.spells then
-        return "Interface\\Icons\\Spell_Nature_RavenForm"
-    end
-    for i = 1, #preset.spells do
-        local sp = preset.spells[i]
-        if ns.IsSpellKnownSafe(sp) then
-            return ns.GetSpellTextureSafe(sp)
-        end
-    end
-    return ns.GetSpellTextureSafe(preset.spells[1])
 end
 
 local function EnsureGroupAtCursor(preset)
