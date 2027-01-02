@@ -78,7 +78,7 @@ function Flyout.RebuildAll()
         if #knownSpells > 0 then
             local gf = groupFrames[gi]
             if not gf then
-                gf = CreateFrame("Button", "RGSpellGroupBtn" .. gi, UIParent)
+                gf = CreateFrame("Button", "RGSpellGroupBtn" .. gi, UIParent, "SecureHandlerClickTemplate")
                 gf:SetClampedToScreen(true)
                 gf:SetMovable(true)
                 gf:EnableMouse(true)
@@ -108,15 +108,30 @@ function Flyout.RebuildAll()
                 arrow:SetText("+")
                 gf.arrow = arrow
 
-                local popup = CreateFrame("Frame", nil, gf)
+                local popup = CreateFrame("Frame", "RGSpellGroupPopup" .. gi, gf, "SecureHandlerBaseTemplate")
                 popup:SetAllPoints(gf)
                 popup:SetFrameLevel((gf:GetFrameLevel() or 1) + 10)
                 popup:Hide()
                 gf.popup = popup
                 gf.children = {}
+                gf:SetFrameRef("popup", popup)
+                gf:SetAttribute("_onclick", [=[
+                    local p = self:GetFrameRef("popup")
+                    if p then
+                        if p:IsShown() then
+                            p:Hide()
+                        else
+                            p:Show()
+                        end
+                    end
+                ]=])
+                if RegisterAutoHide and AddToAutoHide then
+                    pcall(RegisterAutoHide, popup, 0.4)
+                    pcall(AddToAutoHide, popup, gf)
+                end
 
                 gf:SetScript("OnDragStart", function(self)
-                    if ns.db and not ns.db.locked then
+                    if ns.db and not ns.db.locked and not (InCombatLockdown and InCombatLockdown()) then
                         self:StartMoving()
                     end
                 end)
@@ -144,15 +159,7 @@ function Flyout.RebuildAll()
                         Flyout.RebuildAll()
                     end
                 end)
-                gf:SetScript("OnClick", function(self)
-                    if InCombatLockdown and InCombatLockdown() then return end
-                    if self.popup:IsShown() then
-                        self.popup:Hide()
-                    else
-                        HideAllPopups(self)
-                        self.popup:Show()
-                    end
-                end)
+                -- Click expand/collapse is now handled by SecureHandlerClickTemplate _onclick (works in combat!).
                 gf:SetScript("OnEnter", function(self)
                     if GameTooltip and self.groupCfg then
                         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -205,6 +212,10 @@ function Flyout.RebuildAll()
                 local cb = gf.children[si]
                 if not cb then
                     cb = CreateFrame("Button", "RGSpellGroupBtn" .. gi .. "Sub" .. si, gf.popup, "SecureActionButtonTemplate")
+                    if AddToAutoHide then pcall(AddToAutoHide, gf.popup, cb) end
+                    if SecureHandlerWrapScript then
+                        pcall(SecureHandlerWrapScript, cb, "OnClick", gf.popup, nil, [=[ owner:Hide() ]=])
+                    end
                     cb:SetClampedToScreen(true)
                     local cbg = cb:CreateTexture(nil, "BACKGROUND")
                     cbg:SetAllPoints(cb)
